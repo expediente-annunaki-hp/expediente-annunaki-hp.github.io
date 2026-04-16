@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Expediente Annunaki</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap');
+
+  :root {
+    --bg: #0a0c0f; --bg2: #111418; --bg3: #181d22; --panel: #13181e;
+    --border: #2a3540; --accent: #00c8a0; --accent3: #007a5a;
+    --red: #e05050; --red2: #8a1a1a; --yellow: #e0c050;
+    --text: #c8d8d0; --text-dim: #607870; --text-bright: #e8f8f0;
+    --nav-h: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 16px; display: flex; flex-direction: column; }
+  body::after { content: ''; pointer-events: none; position: fixed; inset: 0; background: repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(0,0,0,.025) 3px,rgba(0,0,0,.025) 4px); z-index: 9998; }
+
+  /* HEADER */
+  header { flex-shrink:0; background:var(--bg2); border-bottom:2px solid var(--accent3); padding:10px 16px 0; text-align:center; position:relative; overflow:hidden; }
+  header::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0,transparent 30px,rgba(0,200,160,.03) 30px,rgba(0,200,160,.03) 31px); pointer-events:none; }
+  .htitle { font-family:'Orbitron',monospace; font-size:1.15rem; font-weight:900; letter-spacing:.08em; color:var(--accent); text-shadow:0 0 18px rgba(0,200,160,.5); line-height:1; }
+  .hsub { font-family:'Share Tech Mono',monospace; font-size:.58rem; color:var(--text-dim); letter-spacing:.22em; margin-top:2px; text-transform:uppercase; }
+  .hc span { position:absolute; width:10px; height:10px; border-color:var(--accent3); border-style:solid; }
+  .hc span:nth-child(1){top:5px;left:6px;border-width:2px 0 0 2px}
+  .hc span:nth-child(2){top:5px;right:6px;border-width:2px 2px 0 0}
+  .hc span:nth-child(3){bottom:5px;left:6px;border-width:0 0 2px 2px}
+  .hc span:nth-child(4){bottom:5px;right:6px;border-width:0 2px 2px 0}
+
+  /* DICE TOGGLE */
+  .dice-toggle-row { display:flex; justify-content:center; padding:6px 0 8px; }
+  #dice-toggle-btn { font-family:'Share Tech Mono',monospace; font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; background:transparent; border:1px solid var(--accent3); color:var(--text-dim); border-radius:20px; padding:4px 14px; cursor:pointer; display:flex; align-items:center; gap:7px; transition:all .2s; touch-action:manipulation; }
+  #dice-toggle-btn.open { border-color:var(--accent); color:var(--accent); box-shadow:0 0 8px rgba(0,200,160,.2); }
+  #dice-toggle-btn svg { width:14px; height:14px; }
+
+  /* DICE PANEL */
+  #dice-panel { display:none; background:rgba(0,200,160,.04); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0 12px; flex-direction:row; align-items:center; justify-content:center; gap:20px; }
+  #dice-panel.open { display:flex; }
+  .die-wrap { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; touch-action:manipulation; }
+  .die-svg { width:66px; height:66px; filter:drop-shadow(0 0 6px rgba(0,200,160,.25)); user-select:none; -webkit-user-select:none; transform-origin:center center; }
+  .die-result { font-family:'Orbitron',monospace; font-size:.72rem; font-weight:700; color:var(--accent); letter-spacing:.05em; min-height:1.1em; text-align:center; }
+  .die-hint { font-family:'Share Tech Mono',monospace; font-size:.55rem; color:var(--text-dim); letter-spacing:.1em; text-align:center; margin-top:-4px; }
+  @keyframes die-shake {
+    0%  {transform:rotate(0deg) translate(0,0) scale(1);}
+    10% {transform:rotate(-20deg) translate(-3px,-2px) scale(1.12);}
+    20% {transform:rotate(24deg) translate(2px,-3px) scale(1.09);}
+    30% {transform:rotate(-16deg) translate(-2px,2px) scale(1.13);}
+    40% {transform:rotate(20deg) translate(3px,1px) scale(1.08);}
+    50% {transform:rotate(-22deg) translate(-1px,-2px) scale(1.11);}
+    60% {transform:rotate(17deg) translate(2px,-1px) scale(1.07);}
+    70% {transform:rotate(-12deg) translate(-2px,2px) scale(1.05);}
+    80% {transform:rotate(9deg) translate(1px,-1px) scale(1.03);}
+    90% {transform:rotate(-4deg) translate(-1px,0) scale(1.01);}
+    100%{transform:rotate(0deg) translate(0,0) scale(1);}
+  }
+  .die-svg.rolling { animation:die-shake 1s cubic-bezier(.36,.07,.19,.97) forwards; }
+
+  /* LAYOUT */
+  .content-area { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+  .tab { display:none; padding:10px 11px 14px; flex-direction:column; gap:10px; }
+  .tab.active { display:flex; }
+
+  /* BOTTOM NAV */
+  nav { flex-shrink:0; height:var(--nav-h); background:var(--bg2); border-top:1.5px solid var(--border); display:grid; grid-template-columns:repeat(6,1fr); }
+  .nb { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; background:transparent; border:none; color:var(--text-dim); cursor:pointer; padding:5px 1px; position:relative; transition:color .15s; touch-action:manipulation; font-family:inherit; }
+  .nb.active { color:var(--accent); }
+  .nb.active::before { content:''; position:absolute; top:0; left:10%; right:10%; height:2px; background:var(--accent); box-shadow:0 0 8px var(--accent); }
+  .nb-icon { width:20px; height:20px; }
+  .nb-lbl { font-family:'Share Tech Mono',monospace; font-size:.48rem; letter-spacing:.05em; text-transform:uppercase; line-height:1; }
+
+  /* PANEL */
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+  .panel.enemy { border-color:var(--red2); }
+  .panel.zona-panel { border-color:var(--accent3); }
+  .plbl { font-family:'Orbitron',monospace; font-size:.58rem; font-weight:700; letter-spacing:.18em; color:var(--accent); background:rgba(0,200,160,.07); border-bottom:1px solid var(--border); padding:6px 12px; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .plbl::before { content:''; width:4px; height:4px; background:var(--accent); border-radius:50%; box-shadow:0 0 5px var(--accent); flex-shrink:0; }
+  .panel.enemy .plbl { color:var(--red); background:rgba(224,80,80,.07); border-bottom-color:var(--red2); }
+  .panel.enemy .plbl::before { background:var(--red); box-shadow:0 0 5px var(--red); }
+  .pnote { font-size:.5rem; color:var(--text-dim); font-family:'Share Tech Mono',monospace; letter-spacing:.05em; font-weight:400; margin-left:2px; text-transform:none; }
+  .pb { padding:10px 12px; }
+
+  /* FIELD */
+  .fl { margin-bottom:10px; }
+  .fl:last-child { margin-bottom:0; }
+  .flbl { font-family:'Share Tech Mono',monospace; font-size:.63rem; color:var(--text-dim); letter-spacing:.1em; margin-bottom:4px; text-transform:uppercase; }
+
+  /* INPUTS */
+  input[type=text], input[type=number], select {
+    width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:3px;
+    color:var(--text-bright); font-family:'Rajdhani',sans-serif; font-size:1rem; font-weight:600;
+    padding:8px 10px; outline:none; transition:border-color .2s; -webkit-appearance:none; appearance:none;
+  }
+  input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(0,200,160,.12); }
+  input[readonly] { color:var(--text-dim); background:rgba(10,12,15,.5); border-color:rgba(42,53,64,.5); cursor:default; }
+  input[readonly]:focus { border-color:rgba(42,53,64,.5); box-shadow:none; }
+  select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300c8a0' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:30px; }
+  select option { background:var(--bg2); }
+
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  /* STAT ROW */
+  .sr { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .sr:last-child { margin-bottom:0; }
+  .slbl { font-family:'Share Tech Mono',monospace; font-size:.68rem; color:var(--text-dim); letter-spacing:.05em; flex:1; }
+  .sc { display:flex; align-items:center; background:var(--bg3); border:1px solid var(--border); border-radius:4px; overflow:hidden; flex-shrink:0; }
+  .sbtn { width:42px; height:42px; background:transparent; border:none; color:var(--accent); font-size:1.3rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .12s; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  .sbtn:active { background:rgba(0,200,160,.15); }
+  .sbtn.m { color:var(--red); }
+  .sbtn.m:active { background:rgba(224,80,80,.12); }
+  .sv { min-width:44px; text-align:center; font-family:'Orbitron',monospace; font-size:1rem; font-weight:700; color:var(--text-bright); border-left:1px solid var(--border); border-right:1px solid var(--border); padding:0 4px; line-height:42px; }
+
+  /* CASILLAS */
+  .crow-pv { display:flex; flex-wrap:nowrap; gap:4px; margin-top:8px; overflow-x:auto; padding-bottom:2px; }
+  .crow-pv2 { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:4px; }
+  .crow-pd { display:flex; flex-wrap:nowrap; gap:6px; margin-top:8px; }
+  .cas { position:relative; flex-shrink:0; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  .cas.pv { width:30px; height:30px; }
+  .crow-pv2 .cas.pv { width:auto; height:30px; }
+  .cas.pd { width:38px; height:38px; }
+  .cas input { position:absolute; opacity:0; width:0; height:0; }
+  .cbox { width:100%; height:100%; background:var(--bg3); border:1.5px solid var(--border); border-radius:3px; display:flex; align-items:center; justify-content:center; flex-direction:column; transition:all .15s; }
+  .cnum { font-family:'Share Tech Mono',monospace; font-size:.48rem; color:var(--text-dim); line-height:1; margin-bottom:1px; }
+  .cmark { color:transparent; line-height:1; }
+  .cas.pv .cmark { font-size:.7rem; }
+  .cas.pd .cmark { font-size:.85rem; }
+  .cas.pv input:checked + .cbox { background:rgba(0,200,160,.15); border-color:var(--accent); box-shadow:0 0 6px rgba(0,200,160,.3); }
+  .cas.pv input:checked + .cbox .cmark { color:var(--accent); }
+  .cas.pv input:checked + .cbox .cnum  { color:var(--accent); }
+  .cas.pd input:checked + .cbox { background:rgba(224,80,80,.15); border-color:var(--red); box-shadow:0 0 7px rgba(224,80,80,.3); }
+  .cas.pd input:checked + .cbox .cmark { color:var(--red); }
+  .cas.pd input:checked + .cbox .cnum  { color:var(--red); }
+  .bclear { font-family:'Share Tech Mono',monospace; font-size:.56rem; letter-spacing:.08em; background:transparent; border:1px solid var(--border); color:var(--text-dim); border-radius:3px; padding:4px 9px; cursor:pointer; margin-top:8px; display:inline-block; transition:all .15s; touch-action:manipulation; text-transform:uppercase; }
+  .bclear:active { border-color:var(--accent); color:var(--accent); }
+
+  /* LISTS */
+  .li { display:flex; flex-direction:column; gap:5px; }
+  .lrow { display:flex; align-items:center; gap:7px; }
+  .lidx { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:var(--text-dim); width:14px; text-align:right; flex-shrink:0; }
+  .lrow input { flex:1; padding:7px 9px; font-size:.92rem; }
+
+  /* DINERO */
+  .dw { display:flex; align-items:center; background:var(--bg3); border:1px solid var(--border); border-radius:3px; overflow:hidden; }
+  .dsym { padding:0 11px; font-family:'Orbitron',monospace; font-size:1rem; color:var(--yellow); background:rgba(224,192,80,.07); border-right:1px solid var(--border); height:40px; display:flex; align-items:center; flex-shrink:0; }
+  .dw input { border:none !important; border-radius:0 !important; background:transparent !important; padding:0 10px !important; height:40px !important; font-size:1.1rem !important; box-shadow:none !important; flex:1; }
+
+  /* SCENE */
+  .snum { font-family:'Orbitron',monospace !important; font-size:1.55rem !important; font-weight:700 !important; text-align:center !important; color:var(--accent) !important; letter-spacing:.1em !important; padding:10px !important; }
+
+  .div { height:1px; background:linear-gradient(to right,transparent,var(--border),transparent); margin:8px 0; }
+
+  /* PROTECCION FIELD (text + numeric) */
+  .prot-field { display:flex; gap:6px; align-items:center; }
+  .prot-field input[type=text] { flex:1; }
+  .prot-num-wrap { display:flex; align-items:center; background:var(--bg3); border:1px solid var(--border); border-radius:3px; overflow:hidden; flex-shrink:0; }
+  .prot-nbtn { width:30px; height:36px; background:transparent; border:none; color:var(--accent); font-size:1.1rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .12s; touch-action:manipulation; user-select:none; }
+  .prot-nbtn:active { background:rgba(0,200,160,.15); }
+  .prot-nbtn.m { color:var(--red); }
+  .prot-nval { width:28px; text-align:center; font-family:'Orbitron',monospace; font-size:.85rem; font-weight:700; color:var(--text-bright); border-left:1px solid var(--border); border-right:1px solid var(--border); line-height:36px; }
+
+  /* COMBATE */
+  .combate-val { font-family:'Orbitron',monospace; font-size:1.05rem; font-weight:700; color:var(--accent); background:var(--bg3); border:1px solid var(--border); border-radius:3px; padding:8px 10px; width:100%; text-align:left; letter-spacing:.04em; }
+  .combate-val.dim { color:var(--text-dim); font-size:.9rem; font-family:'Rajdhani',sans-serif; font-weight:600; }
+  .combate-val.small { font-size:.82rem; padding:6px 8px; }
+
+  /* BONUS TABLE */
+  .bonus-table { width:100%; border-collapse:collapse; font-family:'Share Tech Mono',monospace; font-size:.68rem; }
+  .bonus-table th { color:var(--text-dim); font-weight:400; letter-spacing:.08em; text-transform:uppercase; border-bottom:1px solid var(--border); padding:5px 8px; text-align:left; }
+  .bonus-table td { padding:5px 8px; border-bottom:1px solid rgba(42,53,64,.4); }
+  .bonus-table tr:last-child td { border-bottom:none; }
+  .bonus-table .bval { color:var(--text-bright); font-weight:700; }
+  .bonus-table .bpart { color:var(--text); }
+  .bonus-table .bbonus { font-weight:700; }
+  .bonus-table .bbonus.pos { color:var(--accent); }
+  .bonus-table .bbonus.neg { color:var(--red); }
+  .bonus-table .bbonus.neu { color:var(--text-dim); }
+
+  /* BUTTONS */
+  .btn-reset { font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; background:rgba(224,80,80,.08); border:1px solid var(--red2); color:var(--red); border-radius:3px; padding:10px 16px; cursor:pointer; width:100%; transition:all .15s; touch-action:manipulation; }
+  .btn-reset:active { background:rgba(224,80,80,.2); }
+
+  .btn-zona { font-family:'Share Tech Mono',monospace; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; border:1px solid; border-radius:3px; padding:10px 0; cursor:pointer; flex:1; transition:all .15s; touch-action:manipulation; }
+  .btn-zona.guardar { background:rgba(0,200,160,.08); border-color:var(--accent3); color:var(--accent); }
+  .btn-zona.guardar:active { background:rgba(0,200,160,.2); }
+  .btn-zona.restaurar { background:rgba(224,192,80,.06); border-color:#6a5800; color:var(--yellow); }
+  .btn-zona.restaurar:active { background:rgba(224,192,80,.18); }
+  .btn-zona.restaurar:disabled { background:transparent; border-color:var(--border); color:var(--text-dim); cursor:default; opacity:.45; }
+  .zona-btns { display:flex; gap:8px; }
+  .zona-saved-info { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:var(--accent); letter-spacing:.08em; margin-top:8px; text-align:center; display:none; }
+  .zona-saved-info.visible { display:block; }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:5000; align-items:center; justify-content:center; padding:20px; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--bg2); border:1px solid var(--accent3); border-radius:6px; padding:22px 20px 16px; max-width:320px; width:100%; box-shadow:0 0 30px rgba(0,200,160,.2); text-align:center; }
+  .modal-title { font-family:'Orbitron',monospace; font-size:.72rem; font-weight:700; letter-spacing:.15em; color:var(--accent); margin-bottom:12px; text-transform:uppercase; }
+  .modal-body { font-family:'Rajdhani',sans-serif; font-size:.95rem; font-weight:600; color:var(--text); line-height:1.45; margin-bottom:18px; }
+  .modal-body strong { color:var(--text-bright); }
+  .modal-btns { display:flex; gap:10px; justify-content:center; }
+  .mbtn { font-family:'Share Tech Mono',monospace; font-size:.65rem; letter-spacing:.1em; text-transform:uppercase; border:1px solid; border-radius:3px; padding:9px 20px; cursor:pointer; touch-action:manipulation; transition:all .15s; flex:1; }
+  .mbtn.ok { background:rgba(0,200,160,.1); border-color:var(--accent); color:var(--accent); }
+  .mbtn.ok:active { background:rgba(0,200,160,.25); }
+  .mbtn.cancel { background:rgba(224,80,80,.08); border-color:var(--red); color:var(--red); }
+  .mbtn.cancel:active { background:rgba(224,80,80,.2); }
+
+  /* SAVE BADGE */
+  #saved { position:fixed; bottom:calc(var(--nav-h) + 8px); right:10px; font-family:'Share Tech Mono',monospace; font-size:.56rem; letter-spacing:.1em; color:var(--accent); background:rgba(10,12,15,.92); border:1px solid var(--accent3); border-radius:20px; padding:4px 12px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:200; }
+  #saved.show { opacity:1; }
+
+  /* STAT TOGGLE (FUE/DES pill) */
+  .stat-toggle {
+    font-family:'Orbitron',monospace;
+    font-size:.7rem; font-weight:700; letter-spacing:.12em;
+    background:rgba(0,200,160,.12);
+    border:1.5px solid var(--accent);
+    color:var(--accent);
+    border-radius:20px;
+    padding:6px 14px;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:all .18s;
+    flex-shrink:0;
+    min-width:56px;
+    text-align:center;
+  }
+  .stat-toggle:active { background:rgba(0,200,160,.25); }
+  .stat-toggle.des {
+    background:rgba(224,192,80,.1);
+    border-color:var(--yellow);
+    color:var(--yellow);
+  }
+
+  /* DELETE BUTTON */
+  .del-btn {
+    width:28px; height:28px; flex-shrink:0;
+    background:transparent; border:1px solid var(--border);
+    border-radius:3px; color:var(--text-dim);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:all .15s; touch-action:manipulation;
+  }
+  .del-btn:active { border-color:var(--red); color:var(--red); background:rgba(224,80,80,.1); }
+
+  /* NOTAS TAB */
+  .tab-notas { padding:0 !important; height:100%; }
+  .notas-area {
+    width:100%; height:100%;
+    background:var(--bg3); border:none; outline:none;
+    color:var(--text-bright);
+    font-family:'Rajdhani',sans-serif; font-size:1rem; font-weight:600;
+    line-height:1.6;
+    padding:14px;
+    resize:none;
+    -webkit-appearance:none;
+  }
+  .notas-area::placeholder { color:var(--text-dim); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hc"><span></span><span></span><span></span><span></span></div>
+  <div class="htitle">EXPEDIENTE ANNUNAKI</div>
+  <div class="hsub">// Hoja de Personaje //</div>
+  <div class="dice-toggle-row">
+    <button id="dice-toggle-btn" onclick="toggleDice()">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="10" cy="10" r="1.2" fill="currentColor"/><circle cx="6.5" cy="13.5" r="1.2" fill="currentColor"/><circle cx="13.5" cy="13.5" r="1.2" fill="currentColor"/></svg>
+      <span id="dice-toggle-lbl">Mostrar dados</span>
+    </button>
+  </div>
+  <div id="dice-panel">
+    <div class="die-wrap" onclick="rollBoth()">
+      <svg class="die-svg" id="die1-svg" viewBox="0 0 80 80"><rect x="4" y="4" width="72" height="72" rx="12" fill="#111418" stroke="#2a3540" stroke-width="2"/><g id="die1-pips"></g></svg>
+      <div class="die-result" id="die1-result">–</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--accent);opacity:.4">+</div>
+      <div id="dice-total" style="font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;color:var(--text-bright);min-height:1.5em;text-align:center"></div>
+      <div class="die-hint">toca para lanzar</div>
+    </div>
+    <div class="die-wrap" onclick="rollBoth()">
+      <svg class="die-svg" id="die2-svg" viewBox="0 0 80 80"><rect x="4" y="4" width="72" height="72" rx="12" fill="#111418" stroke="#2a3540" stroke-width="2"/><g id="die2-pips"></g></svg>
+      <div class="die-result" id="die2-result">–</div>
+    </div>
+  </div>
+</header>
+
+<div class="content-area">
+
+  <!-- TAB IDENTIDAD -->
+  <div class="tab active" id="tab-identidad">
+    <div class="panel">
+      <div class="plbl">Identidad</div>
+      <div class="pb">
+        <div class="fl">
+          <div style="display:flex;gap:6px;align-items:flex-end">
+            <div style="flex:5;min-width:0"><div class="flbl">Nombre</div><input type="text" id="nombre" placeholder="–" autocomplete="off" spellcheck="false"></div>
+            <div style="flex:2;min-width:0"><div class="flbl">Edad</div><input type="number" id="edad" min="25" max="35" placeholder="25" style="padding:8px 6px;text-align:center"></div>
+            <div style="flex:3;min-width:0"><div class="flbl">País</div><input type="text" id="pais" placeholder="–" autocomplete="off"></div>
+          </div>
+        </div>
+        <div class="fl" style="margin-bottom:0">
+          <div class="flbl">Profesión</div>
+          <select id="profesion" onchange="onProfesionChange()">
+            <option value="">— Selecciona —</option>
+            <option>Periodista</option><option>Detective</option><option>Escritor</option>
+            <option>Traficante</option><option>Guardaespaldas</option><option>Ladrón</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="plbl">Navegación</div>
+      <div class="pb">
+        <div class="g2">
+          <div class="fl" style="margin-bottom:0"><div class="flbl">Zona segura</div><input type="number" id="zona-segura" class="snum" min="0" max="999" placeholder="–"></div>
+          <div class="fl" style="margin-bottom:0"><div class="flbl">Escena actual</div><input type="number" id="escena-actual" class="snum" min="0" max="999" placeholder="–"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZONA SEGURA -->
+    <div class="panel zona-panel">
+      <div class="plbl">Sistema de zona segura</div>
+      <div class="pb">
+        <div class="zona-btns">
+          <button class="btn-zona guardar" onclick="confirmarGuardarZona()">💾 Guardar zona</button>
+          <button class="btn-zona restaurar" id="btn-restaurar" disabled onclick="confirmarRestaurarZona()">⟲ Restaurar zona</button>
+        </div>
+        <div class="zona-saved-info" id="zona-saved-info"></div>
+      </div>
+    </div>
+
+    <!-- EXPORTAR / IMPORTAR -->
+    <div class="panel" style="border-color:#2a4060">
+      <div class="plbl" style="color:#60b0e0;background:rgba(96,176,224,.07)">
+        <span style="width:4px;height:4px;background:#60b0e0;border-radius:50%;box-shadow:0 0 5px #60b0e0;flex-shrink:0;display:inline-block"></span>
+        Partida
+      </div>
+      <div class="pb">
+        <div class="zona-btns">
+          <button class="btn-zona" style="background:rgba(96,176,224,.08);border-color:#1a4060;color:#60b0e0;display:flex;align-items:center;justify-content:center;gap:6px" onclick="exportarPartida()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3v13M7 11l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Exportar
+          </button>
+          <button class="btn-zona" style="background:rgba(96,176,224,.08);border-color:#1a4060;color:#60b0e0;display:flex;align-items:center;justify-content:center;gap:6px" onclick="triggerImport()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 21V8M7 13l5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Cargar
+          </button>
+        </div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:.57rem;color:var(--text-dim);margin-top:8px;letter-spacing:.06em;line-height:1.5">
+          Exporta un .json con toda la partida. Para jugar en otro dispositivo, usa Cargar con ese fichero.
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarPartida(event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB ATRIBUTOS -->
+  <div class="tab" id="tab-atributos">
+    <div class="panel">
+      <div class="plbl">Atributos</div>
+      <div class="pb" style="padding:8px 8px">
+        <div style="display:flex;gap:4px;align-items:center">
+          <div style="flex:1;text-align:center;min-width:0">
+            <div class="flbl" style="margin-bottom:3px">FUE</div>
+            <div class="sc" style="width:100%"><button class="sbtn m" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="cs('fue',-1)">−</button><span class="sv" style="flex:1;text-align:center;line-height:34px;font-size:.9rem;min-width:22px;padding:0 2px" id="fue-val">0</span><button class="sbtn" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="cs('fue',1)">+</button></div>
+          </div>
+          <div style="flex:1;text-align:center;min-width:0">
+            <div class="flbl" style="margin-bottom:3px">DES</div>
+            <div class="sc" style="width:100%"><button class="sbtn m" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="cs('des',-1)">−</button><span class="sv" style="flex:1;text-align:center;line-height:34px;font-size:.9rem;min-width:22px;padding:0 2px" id="des-val">0</span><button class="sbtn" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="cs('des',1)">+</button></div>
+          </div>
+          <div style="flex:1;text-align:center;min-width:0">
+            <div class="flbl" style="margin-bottom:3px">PER</div>
+            <div class="sc" style="width:100%"><button class="sbtn m" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="cs('per',-1)">−</button><span class="sv" style="flex:1;text-align:center;line-height:34px;font-size:.9rem;min-width:22px;padding:0 2px" id="per-val">0</span><button class="sbtn" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="cs('per',1)">+</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="plbl">Puntos de vida (PV)</div>
+      <div class="pb" style="padding:8px 10px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="flex:1">
+            <div class="crow-pv2" id="pv-cas"></div>
+            <button class="bclear" style="margin-top:5px" onclick="clearCas('pv')">↺ Desmarcar</button>
+          </div>
+          <div style="flex-shrink:0">
+            <div class="sc"><button class="sbtn m" style="width:36px;height:36px" onclick="cs('pv',-1)">−</button><span class="sv" style="min-width:40px;line-height:36px" id="pv-val">20</span><button class="sbtn" style="width:36px;height:36px" onclick="cs('pv',1)">+</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="plbl">Puntos de destino (PD)</div>
+      <div class="pb" style="padding:8px 10px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="flex:1">
+            <div class="crow-pd" id="pd-cas"></div>
+            <button class="bclear" style="margin-top:5px" onclick="clearCas('pd')">↺ Desmarcar</button>
+          </div>
+          <div style="flex-shrink:0">
+            <div class="sc"><button class="sbtn m" style="width:36px;height:36px" onclick="cs('pd',-1)">−</button><span class="sv" style="min-width:40px;line-height:36px" id="pd-val">0</span><button class="sbtn" style="width:36px;height:36px" onclick="cs('pd',1)">+</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="plbl">Puntos de experiencia (PX)</div>
+      <div class="pb">
+        <div class="sr" style="margin-bottom:0"><span class="slbl">PX acumulados</span><div class="sc"><button class="sbtn m" onclick="cs('px',-1)">−</button><span class="sv" id="px-val">0</span><button class="sbtn" onclick="cs('px',1)">+</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB COMBATE -->
+  <div class="tab" id="tab-combate">
+    <div class="panel">
+      <div class="plbl">Mi personaje</div>
+      <div class="pb">
+        <div class="fl" style="margin-bottom:10px">
+          <div style="display:flex;gap:6px;align-items:flex-end">
+            <div style="flex:2;min-width:0">
+              <div class="flbl">PV <span class="pnote">indep.</span></div>
+              <div class="sc" style="width:100%"><button class="sbtn m" style="width:36px;height:36px" onclick="csC('pv',-1)">−</button><span class="sv" style="flex:1;text-align:center;font-size:1.1rem;line-height:36px" id="c-pv">20</span><button class="sbtn" style="width:36px;height:36px" onclick="csC('pv',1)">+</button></div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="flbl">FUE</div>
+              <div class="combate-val" id="c-fue" style="text-align:center;padding:7px 4px">–</div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="flbl">DES</div>
+              <div class="combate-val" id="c-des" style="text-align:center;padding:7px 4px">–</div>
+            </div>
+          </div>
+        </div>
+        <div class="fl" style="margin-bottom:10px">
+          <div class="flbl">Arma</div>
+          <div class="combate-val dim" id="c-arma-full" style="font-size:.88rem">–</div>
+          <div id="c-arma" style="display:none"></div>
+          <div id="c-arma-stat" style="display:none"></div>
+          <div id="c-arma-val-disp" style="display:none"></div>
+        </div>
+        <div class="fl" style="margin-bottom:0">
+          <div class="flbl">Protecciones</div>
+          <div class="g2" style="gap:6px">
+            <div><div class="flbl" style="font-size:.5rem">Cabeza</div><div class="combate-val small dim" id="c-prot-c">–</div></div>
+            <div><div class="flbl" style="font-size:.5rem">Tronco</div><div class="combate-val small dim" id="c-prot-t">–</div></div>
+            <div><div class="flbl" style="font-size:.5rem">Brazos</div><div class="combate-val small dim" id="c-prot-b">–</div></div>
+            <div><div class="flbl" style="font-size:.5rem">Piernas</div><div class="combate-val small dim" id="c-prot-p">–</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel enemy">
+      <div class="plbl">Adversario</div>
+      <div class="pb">
+        <div class="fl" style="margin-bottom:10px">
+          <div style="display:flex;gap:4px;align-items:center">
+            <div style="flex:2;min-width:0">
+              <div class="flbl" style="margin-bottom:3px">PV</div>
+              <div class="sc" style="width:100%"><button class="sbtn m" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="csAdv('pv',-1)">−</button><span class="sv" style="flex:1;text-align:center;line-height:34px;font-size:1rem;padding:0 2px" id="adv-pv">0</span><button class="sbtn" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="csAdv('pv',1)">+</button></div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="flbl" style="margin-bottom:3px">FUE</div>
+              <div class="sc" style="width:100%"><button class="sbtn m" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="csAdv('fue',-1)">−</button><span class="sv" style="flex:1;text-align:center;line-height:34px;font-size:.9rem;min-width:20px;padding:0 2px" id="adv-fue">0</span><button class="sbtn" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="csAdv('fue',1)">+</button></div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="flbl" style="margin-bottom:3px">DES</div>
+              <div class="sc" style="width:100%"><button class="sbtn m" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="csAdv('des',-1)">−</button><span class="sv" style="flex:1;text-align:center;line-height:34px;font-size:.9rem;min-width:20px;padding:0 2px" id="adv-des">0</span><button class="sbtn" style="width:28px;height:34px;font-size:1rem;flex-shrink:0" onclick="csAdv('des',1)">+</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="fl" style="margin-bottom:10px">
+          <div class="flbl">Arma</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input type="text" id="adv-arma" placeholder="Nombre" autocomplete="off" spellcheck="false" style="flex:1;min-width:0">
+            <button class="stat-toggle" id="adv-arma-stat-toggle" onclick="toggleAdvArmaStat()" title="Atributo usado" style="padding:6px 10px">FUE</button>
+            <div class="prot-num-wrap" style="flex-shrink:0">
+              <button class="prot-nbtn m" onclick="csAdvN('arma',-1)">−</button>
+              <span class="prot-nval" id="adv-arma-val" style="min-width:32px;font-size:.9rem">0</span>
+              <button class="prot-nbtn" onclick="csAdvN('arma',1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="fl" style="margin-bottom:10px">
+          <div class="flbl">Protecciones</div>
+          <div style="display:flex;gap:6px;margin-bottom:5px;"><div style="flex:1;min-width:0"><div class="flbl" style="font-size:.52rem">CABEZA</div><div style="display:flex;gap:2px;align-items:center"><input type="text" id="adv-prot-c" placeholder="–" style="flex:1;min-width:0;padding:5px 3px;font-size:.8rem"><div class="prot-num-wrap"><button class="prot-nbtn m" style="width:22px" onclick="csAdvN('prot-c',-1)">−</button><span class="prot-nval" id="adv-prot-c-val" style="min-width:18px;font-size:.8rem">0</span><button class="prot-nbtn" style="width:22px" onclick="csAdvN('prot-c',1)">+</button></div></div></div><div style="flex:1;min-width:0"><div class="flbl" style="font-size:.52rem">TRONCO</div><div style="display:flex;gap:2px;align-items:center"><input type="text" id="adv-prot-t" placeholder="–" style="flex:1;min-width:0;padding:5px 3px;font-size:.8rem"><div class="prot-num-wrap"><button class="prot-nbtn m" style="width:22px" onclick="csAdvN('prot-t',-1)">−</button><span class="prot-nval" id="adv-prot-t-val" style="min-width:18px;font-size:.8rem">0</span><button class="prot-nbtn" style="width:22px" onclick="csAdvN('prot-t',1)">+</button></div></div></div></div>
+          <div style="display:flex;gap:6px;"><div style="flex:1;min-width:0"><div class="flbl" style="font-size:.52rem">BRAZOS</div><div style="display:flex;gap:2px;align-items:center"><input type="text" id="adv-prot-b" placeholder="–" style="flex:1;min-width:0;padding:5px 3px;font-size:.8rem"><div class="prot-num-wrap"><button class="prot-nbtn m" style="width:22px" onclick="csAdvN('prot-b',-1)">−</button><span class="prot-nval" id="adv-prot-b-val" style="min-width:18px;font-size:.8rem">0</span><button class="prot-nbtn" style="width:22px" onclick="csAdvN('prot-b',1)">+</button></div></div></div><div style="flex:1;min-width:0"><div class="flbl" style="font-size:.52rem">PIERNAS</div><div style="display:flex;gap:2px;align-items:center"><input type="text" id="adv-prot-p" placeholder="–" style="flex:1;min-width:0;padding:5px 3px;font-size:.8rem"><div class="prot-num-wrap"><button class="prot-nbtn m" style="width:22px" onclick="csAdvN('prot-p',-1)">−</button><span class="prot-nval" id="adv-prot-p-val" style="min-width:18px;font-size:.8rem">0</span><button class="prot-nbtn" style="width:22px" onclick="csAdvN('prot-p',1)">+</button></div></div></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="plbl">Bonus por zona alcanzada</div>
+      <div class="pb" style="padding:6px 0">
+        <table class="bonus-table">
+          <thead><tr><th>Dado</th><th>Zona</th><th>Bonus daño</th></tr></thead>
+          <tbody>
+            <tr><td class="bval">6</td><td class="bpart">Cabeza</td><td class="bbonus pos">+3</td></tr>
+            <tr><td class="bval">5</td><td class="bpart">Brazos</td><td class="bbonus pos">+1</td></tr>
+            <tr><td class="bval">2 / 3 / 4</td><td class="bpart">Tronco</td><td class="bbonus neu">0</td></tr>
+            <tr><td class="bval">1</td><td class="bpart">Piernas</td><td class="bbonus neg">−1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetCombate()">↺ Resetear combate</button>
+  </div>
+
+  <!-- TAB EQUIPO -->
+  <div class="tab" id="tab-equipo">
+    <div class="panel">
+      <div class="plbl">Equipo <span class="pnote" id="equipo-note">(máx. 6 objetos)</span></div>
+      <div class="pb">
+        <div class="li" id="equipo-list"></div>
+        <div class="div"></div>
+        <div class="flbl">Dinero</div>
+        <div class="dw"><span class="dsym">€</span><input type="number" id="dinero" placeholder="0" min="0"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="plbl">Objetos especiales <span class="pnote">(no ocupan espacio)</span></div>
+      <div class="pb"><div class="li" id="objetos-list"></div></div>
+    </div>
+    <div class="panel">
+      <div class="plbl">Arma</div>
+      <div class="pb">
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="text" id="arma" placeholder="Nombre del arma" autocomplete="off" spellcheck="false" style="flex:1;min-width:0">
+          <button class="stat-toggle" id="arma-stat-toggle" onclick="toggleArmaStat()" title="Atributo usado" style="padding:6px 10px">FUE</button>
+          <div class="prot-num-wrap" style="flex-shrink:0">
+            <button class="prot-nbtn m" onclick="csArma(-1)">−</button>
+            <span class="prot-nval" id="arma-num-val" style="min-width:32px;font-size:.9rem">0</span>
+            <button class="prot-nbtn" onclick="csArma(1)">+</button>
+          </div>
+          <button class="del-btn" onclick="clearArma()" title="Borrar arma">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="plbl">Protecciones</div>
+      <div class="pb" style="padding-bottom:6px">
+        <div class="fl">
+          <div class="flbl">Cabeza (C)</div>
+          <div class="prot-field">
+            <input type="text" id="prot-c" placeholder="–" autocomplete="off" spellcheck="false">
+            <div class="prot-num-wrap">
+              <button class="prot-nbtn m" onclick="csProt('c',-1)">−</button>
+              <span class="prot-nval" id="prot-c-val">0</span>
+              <button class="prot-nbtn" onclick="csProt('c',1)">+</button>
+            </div>
+            <button class="del-btn" onclick="clearProt('c')" title="Borrar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="fl">
+          <div class="flbl">Tronco (T)</div>
+          <div class="prot-field">
+            <input type="text" id="prot-t" placeholder="–" autocomplete="off" spellcheck="false">
+            <div class="prot-num-wrap">
+              <button class="prot-nbtn m" onclick="csProt('t',-1)">−</button>
+              <span class="prot-nval" id="prot-t-val">0</span>
+              <button class="prot-nbtn" onclick="csProt('t',1)">+</button>
+            </div>
+            <button class="del-btn" onclick="clearProt('t')" title="Borrar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="fl">
+          <div class="flbl">Brazos (B)</div>
+          <div class="prot-field">
+            <input type="text" id="prot-b" placeholder="–" autocomplete="off" spellcheck="false">
+            <div class="prot-num-wrap">
+              <button class="prot-nbtn m" onclick="csProt('b',-1)">−</button>
+              <span class="prot-nval" id="prot-b-val">0</span>
+              <button class="prot-nbtn" onclick="csProt('b',1)">+</button>
+            </div>
+            <button class="del-btn" onclick="clearProt('b')" title="Borrar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="fl" style="margin-bottom:0">
+          <div class="flbl">Piernas (P)</div>
+          <div class="prot-field">
+            <input type="text" id="prot-p" placeholder="–" autocomplete="off" spellcheck="false">
+            <div class="prot-num-wrap">
+              <button class="prot-nbtn m" onclick="csProt('p',-1)">−</button>
+              <span class="prot-nval" id="prot-p-val">0</span>
+              <button class="prot-nbtn" onclick="csProt('p',1)">+</button>
+            </div>
+            <button class="del-btn" onclick="clearProt('p')" title="Borrar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB HABILIDADES -->
+  <div class="tab" id="tab-habilidades">
+    <div class="panel">
+      <div class="plbl">Habilidades <span class="pnote">(máx. 6)</span></div>
+      <div class="pb"><div class="li" id="habilidades-list"></div></div>
+    </div>
+  </div>
+
+  <!-- TAB NOTAS -->
+  <div class="tab tab-notas" id="tab-notas">
+    <textarea id="notas" class="notas-area" placeholder="Escribe aquí tus notas de aventura..." spellcheck="false" oninput="sched()"></textarea>
+  </div>
+
+</div><!-- /content-area -->
+
+<!-- NAV -->
+<nav>
+  <button class="nb active" id="nav-identidad" onclick="goTab('identidad')">
+    <svg class="nb-icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 18c0-2.2 1.8-4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="13" y1="9" x2="19" y2="9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="13" y1="12.5" x2="17" y2="12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <span class="nb-lbl">Identidad</span>
+  </button>
+  <button class="nb" id="nav-atributos" onclick="goTab('atributos')">
+    <svg class="nb-icon" viewBox="0 0 24 24" fill="none"><path d="M13 3L4 14h8l-1 7 9-11h-8l1-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span class="nb-lbl">Atributos</span>
+  </button>
+  <button class="nb" id="nav-combate" onclick="goTab('combate')">
+    <svg class="nb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 L14.5 5 L14 14 L10 14 L9.5 5 Z" stroke-width="1.4"/><line x1="12" y1="5" x2="12" y2="13" stroke-width="0.9"/><rect x="7" y="14" width="10" height="2.5" rx="1" stroke-width="1.4"/><rect x="10.5" y="16.5" width="3" height="4" rx="0.8" stroke-width="1.4"/><rect x="9.5" y="20.5" width="5" height="1.5" rx="0.7" stroke-width="1.3"/></svg>
+    <span class="nb-lbl">Combate</span>
+  </button>
+  <button class="nb" id="nav-equipo" onclick="goTab('equipo')">
+    <svg class="nb-icon" viewBox="0 0 24 24" fill="none"><path d="M6 7V6a3 3 0 0 1 6 0v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="2" y="7" width="20" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="13" x2="22" y2="13" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 2"/><circle cx="12" cy="13" r="1.5" fill="currentColor"/></svg>
+    <span class="nb-lbl">Equipo</span>
+  </button>
+  <button class="nb" id="nav-habilidades" onclick="goTab('habilidades')">
+    <svg class="nb-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3C8.13 3 5 6.13 5 10c0 2.76 1.58 5.16 3.9 6.4V18a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1.6C17.42 15.16 19 12.76 19 10c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5"/><line x1="9" y1="21" x2="15" y2="21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="nb-lbl">Habilidades</span>
+  </button>
+  <button class="nb" id="nav-notas" onclick="goTab('notas')">
+    <svg class="nb-icon" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="8" y1="15" x2="13" y2="15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <span class="nb-lbl">Notas</span>
+  </button>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-btns">
+      <button class="mbtn cancel" onclick="modalCancel()">Cancelar</button>
+      <button class="mbtn ok" id="modal-ok-btn" onclick="modalOk()">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<div id="saved">GUARDADO ✓</div>
+
+<script>
+// ═══ TABS ═══
+const TABS = ['identidad','atributos','combate','equipo','habilidades','notas'];
+let curTab = 'identidad';
+function goTab(name) {
+  TABS.forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===name);
+    document.getElementById('nav-'+t).classList.toggle('active', t===name);
+  });
+  curTab = name;
+  document.querySelector('.content-area').scrollTop = 0;
+  if (name === 'combate') syncCombate();
+}
+
+// ─ SWIPE NAVIGATION ─
+(function() {
+  let tx = 0, ty = 0, moved = false;
+  const area = document.querySelector ? null : null; // resolved after DOMContentLoaded
+  function onTouchStart(e) {
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    moved = false;
+  }
+  function onTouchEnd(e) {
+    if (moved) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      const idx = TABS.indexOf(curTab);
+      if (dx < 0 && idx < TABS.length - 1) goTab(TABS[idx + 1]);
+      if (dx > 0 && idx > 0) goTab(TABS[idx - 1]);
+    }
+  }
+  function onTouchMove(e) {
+    const dx = Math.abs(e.touches[0].clientX - tx);
+    const dy = Math.abs(e.touches[0].clientY - ty);
+    if (dy > dx) moved = true; // vertical scroll, ignore
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const ca = document.querySelector('.content-area');
+    ca.addEventListener('touchstart', onTouchStart, { passive: true });
+    ca.addEventListener('touchmove', onTouchMove, { passive: true });
+    ca.addEventListener('touchend', onTouchEnd, { passive: true });
+  });
+})();
+
+// ═══ STATS (atributos + "main" PV) ═══
+const stats = { fue:0, des:0, per:0, pv:20, pd:0, px:0 };
+const STAT_MAX = { fue:6, des:6, per:6, pv:9999, pd:9999, px:9999 };
+
+function cs(k, d) {
+  stats[k] = Math.max(0, Math.min(STAT_MAX[k]??9999, stats[k]+d));
+  const el = document.getElementById(k+'-val');
+  if (el) el.textContent = stats[k];
+  sched();
+}
+
+// ═══ PROTECCIONES numéricas ═══
+const prot = { c:0, t:0, b:0, p:0 };
+function csProt(k, d) {
+  prot[k] = Math.max(0, prot[k]+d);
+  document.getElementById('prot-'+k+'-val').textContent = prot[k];
+  sched();
+  if (curTab === 'combate') syncCombate();
+}
+
+// ═══ COMBATE — PV y arma independientes ═══
+let combatePV = 20;
+function csC(k, d) {
+  if (k === 'pv') {
+    combatePV = Math.max(0, combatePV + d);
+    document.getElementById('c-pv').textContent = combatePV;
+  }
+  sched();
+}
+
+// ═══ ADVERSARIO ═══
+const adv = { fue:0, des:0, pv:0 };
+const advN = { arma:0, 'prot-c':0, 'prot-t':0, 'prot-b':0, 'prot-p':0 };
+
+function csAdv(k, d) {
+  adv[k] = Math.max(0, adv[k]+d);
+  document.getElementById('adv-'+k).textContent = adv[k];
+  sched();
+}
+function csAdvN(k, d) {
+  advN[k] += d; // allows negatives
+  document.getElementById('adv-'+k+'-val').textContent = advN[k];
+  sched();
+}
+
+// ═══ SYNC COMBATE (readonly fields from other tabs) ═══
+function syncCombate() {
+  document.getElementById('c-fue').textContent = stats.fue;
+  document.getElementById('c-des').textContent = stats.des;
+  document.getElementById('c-arma').textContent = g('arma') || '–';
+  const statVal = armaStat === 'fue' ? stats.fue : stats.des;
+  document.getElementById('c-arma-stat').textContent = armaStat.toUpperCase() + ' ' + statVal;
+  document.getElementById('c-arma-val-disp').textContent = (armaNumVal >= 0 ? '+' : '') + armaNumVal;
+  // Combined arma display
+  const armaName = g('arma') || '–';
+  const armaMod = (armaNumVal >= 0 ? '+' : '') + armaNumVal;
+  const armaFull = document.getElementById('c-arma-full');
+  if (armaFull) armaFull.textContent = armaName + '  ·  ' + armaStat.toUpperCase() + ' ' + statVal + '  ' + armaMod;
+  const fmtProt = (txt, num) => {
+    const parts = [];
+    if (txt) parts.push(txt);
+    if (num > 0) parts.push(num);
+    return parts.join(' / ') || '–';
+  };
+  document.getElementById('c-prot-c').textContent = fmtProt(g('prot-c'), prot.c);
+  document.getElementById('c-prot-t').textContent = fmtProt(g('prot-t'), prot.t);
+  document.getElementById('c-prot-b').textContent = fmtProt(g('prot-b'), prot.b);
+  document.getElementById('c-prot-p').textContent = fmtProt(g('prot-p'), prot.p);
+  // c-pv is independent, don't overwrite
+}
+
+function resetCombate() {
+  // adversario → zeros
+  adv.fue = 0; adv.des = 0; adv.pv = 20;
+  ['fue','des','pv'].forEach(k => { document.getElementById('adv-'+k).textContent = adv[k]; });
+  sv('adv-arma',''); sv('adv-prot-c',''); sv('adv-prot-t',''); sv('adv-prot-b',''); sv('adv-prot-p','');
+  Object.keys(advN).forEach(k => {
+    advN[k] = 0;
+    document.getElementById('adv-'+k+'-val').textContent = 0;
+  });
+  // my combate values → restore from main
+  combatePV = stats.pv;
+  document.getElementById('c-pv').textContent = combatePV;
+  syncCombate();
+  sched();
+}
+
+// ═══ PROFESION → equipo slots ═══
+function onProfesionChange() {
+  rebuildEquipoList();
+  sched();
+}
+function getEquipoMax() {
+  return g('profesion') === 'Ladrón' ? 7 : 6;
+}
+function rebuildEquipoList() {
+  const max = getEquipoMax();
+  const old = getList('equipo-list');
+  buildList('equipo-list', max);
+  // restore previous values
+  old.forEach((v,i) => {
+    const inp = document.querySelectorAll('#equipo-list input[type=text]')[i];
+    if (inp && v) inp.value = v;
+  });
+  document.getElementById('equipo-note').textContent = `(máx. ${max} objetos)`;
+}
+
+// ═══ CASILLAS ═══
+let pvCas = Array(10).fill(false);
+let pdCas = Array(4).fill(false);
+
+function buildCas(type) {
+  const arr = type==='pv' ? pvCas : pdCas;
+  const el = document.getElementById(type+'-cas');
+  el.innerHTML = '';
+  arr.forEach((_,i) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'cas '+type;
+    lbl.innerHTML = `<input type="checkbox" data-type="${type}" data-idx="${i}" onchange="onCasChange(event)">
+      <div class="cbox"><span class="cnum">${i+1}</span><span class="cmark">✕</span></div>`;
+    el.appendChild(lbl);
+  });
+}
+function renderCas(type) {
+  const arr = type==='pv' ? pvCas : pdCas;
+  document.querySelectorAll(`#${type}-cas input`).forEach((cb,i) => { cb.checked = arr[i]; });
+}
+function onCasChange(e) {
+  const cb = e.target;
+  const type = cb.dataset.type;
+  const idx = parseInt(cb.dataset.idx);
+  const arr = type==='pv' ? pvCas : pdCas;
+  if (cb.checked) {
+    for (let j=0;j<idx;j++) { if (!arr[j]) { cb.checked=false; return; } }
+    arr[idx] = true;
+    if (arr.every(v=>v)) { showAutoModal(type); return; }
+  } else {
+    for (let j=idx+1;j<arr.length;j++) { if (arr[j]) { cb.checked=true; return; } }
+    arr[idx] = false;
+  }
+  sched();
+}
+function clearCas(type) {
+  const arr = type==='pv' ? pvCas : pdCas;
+  arr.fill(false); renderCas(type); sched();
+}
+
+// ═══ MODAL ═══
+let modalCtx = null;
+
+function showAutoModal(type) {
+  const label = type==='pv' ? 'Puntos de Vida' : 'Puntos de Destino';
+  modalCtx = { kind:'autoCas', type, stat:type };
+  openModal('⚠ Casillas completas',
+    `Se han marcado todas las casillas de <strong>${label}</strong>.<br><br>¿Incrementar <strong>${label}</strong> en 1 y desmarcar todas?`);
+}
+function confirmarGuardarZona() {
+  const zona = g('zona-segura') || '?';
+  modalCtx = { kind:'guardarZona' };
+  openModal('💾 Guardar zona segura',
+    `¿Guardar el estado actual como zona segura <strong>${zona}</strong>?<br><br>Se sobreescribirá cualquier zona segura anterior.`);
+}
+function confirmarRestaurarZona() {
+  const info = getZonaSaved();
+  if (!info) return;
+  modalCtx = { kind:'restaurarZona' };
+  openModal('⟲ Restaurar zona segura',
+    `¿Restaurar al estado guardado en zona <strong>${info.zonaSegura ?? '?'}</strong>?<br><br>Se perderán los cambios no guardados.`);
+}
+
+function openModal(title, body) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal').classList.add('open');
+}
+function modalOk() {
+  if (!modalCtx) return;
+  const ctx = modalCtx;
+  document.getElementById('modal').classList.remove('open');
+  modalCtx = null;
+
+  if (ctx.kind === 'autoCas') {
+    const arr = ctx.type==='pv' ? pvCas : pdCas;
+    arr.fill(false); renderCas(ctx.type);
+    stats[ctx.stat]++;
+    const el = document.getElementById(ctx.stat+'-val');
+    if (el) el.textContent = stats[ctx.stat];
+    sched();
+  } else if (ctx.kind === 'guardarZona') {
+    guardarZona();
+  } else if (ctx.kind === 'restaurarZona') {
+    restaurarZona();
+  } else if (ctx.kind === 'importar') {
+    applyState(ctx.state);
+    doSave();
+    updateZonaUI();
+    showBadge('CARGADO ✓');
+  }
+  // kind:'info' => just close, no action
+}
+function modalCancel() {
+  if (!modalCtx) return;
+  const ctx = modalCtx;
+  document.getElementById('modal').classList.remove('open');
+  modalCtx = null;
+  if (ctx.kind === 'autoCas') {
+    const arr = ctx.type==='pv' ? pvCas : pdCas;
+    for (let i=arr.length-1;i>=0;i--) { if (arr[i]) { arr[i]=false; break; } }
+    renderCas(ctx.type);
+    sched();
+  }
+}
+
+// ═══ ZONA SEGURA ═══
+const ZONA_KEY = 'ea_zona_v1';
+
+function getZonaSaved() {
+  try { return JSON.parse(localStorage.getItem(ZONA_KEY)); } catch(e) { return null; }
+}
+
+function guardarZona() {
+  const snapshot = buildState();
+  delete snapshot.notas; // notas no se guardan en zona segura
+  try {
+    localStorage.setItem(ZONA_KEY, JSON.stringify(snapshot));
+  } catch(e) {}
+  updateZonaUI();
+  showBadge('ZONA GUARDADA ✓');
+}
+
+function applyStateZona(st) {
+  const currentNotas = g('notas');
+  applyState(st);
+  sv('notas', currentNotas);
+}
+
+function restaurarZona() {
+  const st = getZonaSaved();
+  if (!st) return;
+  applyStateZona(st);
+  showBadge('ZONA RESTAURADA ✓');
+}
+
+function updateZonaUI() {
+  const info = getZonaSaved();
+  const btn = document.getElementById('btn-restaurar');
+  const inf = document.getElementById('zona-saved-info');
+  if (info) {
+    btn.disabled = false;
+    const zona = info.zonaSegura || '?';
+    inf.textContent = `✦ Zona guardada: ${zona}`;
+    inf.classList.add('visible');
+  } else {
+    btn.disabled = true;
+    inf.classList.remove('visible');
+  }
+}
+
+// ═══ LISTS ═══
+function buildList(id, n) {
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  for (let i=1;i<=n;i++) {
+    const r = document.createElement('div');
+    r.className = 'lrow';
+    const trashSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 6V4h8v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    r.innerHTML = `<span class="lidx">${i}</span><input type="text" placeholder="–" autocomplete="off" spellcheck="false" oninput="sched()"><button class="del-btn" onclick="this.previousElementSibling.value='';sched()" title="Borrar">${trashSvg}</button>`;
+    el.appendChild(r);
+  }
+}
+function getList(id) { return [...document.querySelectorAll('#'+id+' input[type=text]')].map(i=>i.value); }
+function setList(id, vals) { document.querySelectorAll('#'+id+' input[type=text]').forEach((i,n)=>{ if(vals[n]!=null) i.value=vals[n]; }); }
+
+// ═══ DICE ═══
+let diceVisible = false;
+let isRolling = false;
+
+function toggleDice() {
+  diceVisible = !diceVisible;
+  document.getElementById('dice-panel').classList.toggle('open', diceVisible);
+  document.getElementById('dice-toggle-btn').classList.toggle('open', diceVisible);
+  document.getElementById('dice-toggle-lbl').textContent = diceVisible ? 'Ocultar dados' : 'Mostrar dados';
+}
+
+const PIP_POS = {
+  1:[[40,40]],
+  2:[[24,24],[56,56]],
+  3:[[24,24],[40,40],[56,56]],
+  4:[[24,24],[56,24],[24,56],[56,56]],
+  5:[[24,24],[56,24],[40,40],[24,56],[56,56]],
+  6:[[24,20],[56,20],[24,40],[56,40],[24,60],[56,60]]
+};
+function renderDie(svgId, val) {
+  const g = document.getElementById(svgId).querySelector('g');
+  if (!g) return;
+  g.innerHTML = (PIP_POS[val]||[]).map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="5.8" fill="#00c8a0" opacity=".92"/>`).join('');
+}
+
+function rollBoth() {
+  if (isRolling) return;
+  isRolling = true;
+  const r1 = Math.ceil(Math.random()*6);
+  const r2 = Math.ceil(Math.random()*6);
+
+  document.getElementById('die1-result').textContent = '…';
+  document.getElementById('die2-result').textContent = '…';
+  document.getElementById('dice-total').textContent = '';
+
+  ['die1-svg','die2-svg'].forEach(id => {
+    const svg = document.getElementById(id);
+    svg.classList.remove('rolling');
+    void svg.offsetWidth;
+    svg.classList.add('rolling');
+  });
+
+  const INTERVAL = 100, DURATION = 1000;
+  let elapsed = 0;
+  const ticker = setInterval(() => {
+    elapsed += INTERVAL;
+    renderDie('die1-svg', Math.ceil(Math.random()*6));
+    renderDie('die2-svg', Math.ceil(Math.random()*6));
+    if (elapsed >= DURATION - INTERVAL) {
+      clearInterval(ticker);
+      setTimeout(() => {
+        renderDie('die1-svg', r1);
+        renderDie('die2-svg', r2);
+        document.getElementById('die1-result').textContent = r1;
+        document.getElementById('die2-result').textContent = r2;
+        document.getElementById('dice-total').textContent = r1+r2;
+        ['die1-svg','die2-svg'].forEach(id => document.getElementById(id).classList.remove('rolling'));
+        isRolling = false;
+      }, INTERVAL);
+    }
+  }, INTERVAL);
+}
+
+// ═══ STATE SNAPSHOT ═══
+function buildState() {
+  return {
+    tab: curTab,
+    stats: {...stats},
+    prot: {...prot},
+    pvCas: [...pvCas],
+    pdCas: [...pdCas],
+    combatePV,
+    armaNumVal,
+    armaStat,
+    advArmaStat,
+    adv: {...adv},
+    advN: {...advN},
+    nombre: g('nombre'), edad: g('edad'), pais: g('pais'), profesion: g('profesion'),
+    zonaSegura: g('zona-segura'), escenaActual: g('escena-actual'),
+    arma: g('arma'),
+    protCTxt: g('prot-c'), protTTxt: g('prot-t'), protBTxt: g('prot-b'), protPTxt: g('prot-p'),
+    dinero: g('dinero'),
+    equipo: getList('equipo-list'),
+    objetos: getList('objetos-list'),
+    habilidades: getList('habilidades-list'),
+    advArma: g('adv-arma'),
+    advProtC: g('adv-prot-c'), advProtT: g('adv-prot-t'), advProtB: g('adv-prot-b'), advProtP: g('adv-prot-p'),
+    diceVisible,
+    notas: g('notas'),
+  };
+}
+
+function applyState(st) {
+  if (st.stats) {
+    Object.assign(stats, st.stats);
+    Object.keys(stats).forEach(k => { const el=document.getElementById(k+'-val'); if(el) el.textContent=stats[k]; });
+  }
+  if (st.prot) {
+    Object.assign(prot, st.prot);
+    ['c','t','b','p'].forEach(k => { const el=document.getElementById('prot-'+k+'-val'); if(el) el.textContent=prot[k]; });
+  }
+  if (st.adv) {
+    Object.assign(adv, st.adv);
+    ['fue','des','pv'].forEach(k => { const el=document.getElementById('adv-'+k); if(el) el.textContent=adv[k]; });
+  }
+  if (st.advN) {
+    Object.assign(advN, st.advN);
+    Object.keys(advN).forEach(k => { const el=document.getElementById('adv-'+k+'-val'); if(el) el.textContent=advN[k]; });
+  }
+  if (st.pvCas && st.pvCas.length===pvCas.length) { pvCas=[...st.pvCas]; renderCas('pv'); }
+  if (st.pdCas && st.pdCas.length===pdCas.length) { pdCas=[...st.pdCas]; renderCas('pd'); }
+
+  if (st.combatePV !== undefined) {
+    combatePV = st.combatePV;
+    document.getElementById('c-pv').textContent = combatePV;
+  }
+  if (st.armaNumVal !== undefined) {
+    armaNumVal = st.armaNumVal;
+    document.getElementById('arma-num-val').textContent = armaNumVal;
+  }
+  if (st.armaStat) {
+    armaStat = st.armaStat;
+    const btn = document.getElementById('arma-stat-toggle');
+    if (btn) { btn.textContent = armaStat.toUpperCase(); btn.classList.toggle('des', armaStat==='des'); }
+  }
+  if (st.advArmaStat) {
+    advArmaStat = st.advArmaStat;
+    const btn = document.getElementById('adv-arma-stat-toggle');
+    if (btn) { btn.textContent = advArmaStat.toUpperCase(); btn.classList.toggle('des', advArmaStat==='des'); }
+  }
+
+  sv('nombre',st.nombre); sv('edad',st.edad); sv('pais',st.pais); sv('profesion',st.profesion);
+  sv('zona-segura',st.zonaSegura); sv('escena-actual',st.escenaActual);
+  sv('arma',st.arma); sv('dinero',st.dinero);
+  sv('prot-c',st.protCTxt); sv('prot-t',st.protTTxt); sv('prot-b',st.protBTxt); sv('prot-p',st.protPTxt);
+  sv('adv-arma',st.advArma);
+  sv('adv-prot-c',st.advProtC); sv('adv-prot-t',st.advProtT); sv('adv-prot-b',st.advProtB); sv('adv-prot-p',st.advProtP);
+
+  // rebuild equipo with correct slot count
+  rebuildEquipoList();
+  if (st.equipo) setList('equipo-list', st.equipo);
+  if (st.objetos) setList('objetos-list', st.objetos);
+  if (st.habilidades) setList('habilidades-list', st.habilidades);
+
+  if (st.diceVisible && !diceVisible) toggleDice();
+  else if (!st.diceVisible && diceVisible) toggleDice();
+
+  if (st.notas !== undefined) sv('notas', st.notas);
+
+  if (st.tab && TABS.includes(st.tab)) goTab(st.tab);
+  else syncCombate();
+}
+
+// ═══ SAVE / LOAD ═══
+const KEY = 'ea_v6';
+let timer = null;
+function sched() { clearTimeout(timer); timer = setTimeout(doSave, 700); }
+
+function showBadge(txt) {
+  const badge = document.getElementById('saved');
+  badge.textContent = txt || 'GUARDADO ✓';
+  badge.classList.add('show');
+  clearTimeout(badge._t);
+  badge._t = setTimeout(() => { badge.classList.remove('show'); badge.textContent = 'GUARDADO ✓'; }, 1800);
+}
+
+function doSave() {
+  try { localStorage.setItem(KEY, JSON.stringify(buildState())); } catch(e) {}
+  showBadge('GUARDADO ✓');
+}
+
+function g(id) { return document.getElementById(id)?.value ?? ''; }
+function sv(id, v) { const el=document.getElementById(id); if(el && v!=null) el.value=v; }
+
+function doLoad() {
+  let st;
+  try { st = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+  if (st) applyState(st);
+}
+
+
+// ═══ ARMA STAT TOGGLE ═══
+let armaStat = 'fue';      // 'fue' | 'des'
+let advArmaStat = 'fue';
+let armaNumVal = 0;
+
+function toggleArmaStat() {
+  armaStat = armaStat === 'fue' ? 'des' : 'fue';
+  const btn = document.getElementById('arma-stat-toggle');
+  btn.textContent = armaStat.toUpperCase();
+  btn.classList.toggle('des', armaStat === 'des');
+  syncCombate(); sched();
+}
+
+function toggleAdvArmaStat() {
+  advArmaStat = advArmaStat === 'fue' ? 'des' : 'fue';
+  const btn = document.getElementById('adv-arma-stat-toggle');
+  btn.textContent = advArmaStat.toUpperCase();
+  btn.classList.toggle('des', advArmaStat === 'des');
+  sched();
+}
+
+function csArma(d) {
+  armaNumVal += d;
+  document.getElementById('arma-num-val').textContent = armaNumVal;
+  syncCombate(); sched();
+}
+
+function clearArma() {
+  sv('arma', '');
+  armaNumVal = 0;
+  document.getElementById('arma-num-val').textContent = 0;
+  syncCombate(); sched();
+}
+
+function clearProt(k) {
+  sv('prot-'+k, '');
+  prot[k] = 0;
+  document.getElementById('prot-'+k+'-val').textContent = 0;
+  syncCombate(); sched();
+}
+
+// ═══ EXPORTAR / IMPORTAR ═══
+function exportarPartida() {
+  const state = buildState();
+  const payload = { _app:'ExpedienteAnnunaki', _version:1, _fecha:new Date().toISOString(), ...state };
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const nombre = (g('nombre') || 'personaje').replace(/\s+/g,'_').toLowerCase();
+  const fecha = new Date().toISOString().slice(0,10);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'annunaki_' + nombre + '_' + fecha + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showBadge('EXPORTADO \u2713');
+}
+
+function triggerImport() {
+  document.getElementById('import-file').value = '';
+  document.getElementById('import-file').click();
+}
+
+function importarPartida(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let st;
+    try { st = JSON.parse(e.target.result); } catch(err) {
+      modalCtx = { kind:'info' };
+      openModal('\u26a0 Error', 'El fichero no es v\xe1lido o est\xe1 corrupto.');
+      return;
+    }
+    if (st._app !== 'ExpedienteAnnunaki') {
+      modalCtx = { kind:'info' };
+      openModal('\u26a0 Error', 'Este fichero no corresponde a una partida de <strong>Expediente Annunaki</strong>.');
+      return;
+    }
+    const nombre = st.nombre || '?';
+    const fecha = st._fecha ? new Date(st._fecha).toLocaleDateString('es-ES') : '?';
+    modalCtx = { kind:'importar', state:st };
+    openModal('\u21ba Cargar partida',
+      '\xbfCargar la partida de <strong>' + nombre + '</strong> (exportada el ' + fecha + ')?' +
+      '<br><br>Se sobreescribir\xe1 el estado actual.');
+  };
+  reader.readAsText(file);
+}
+
+// ═══ INIT ═══
+document.addEventListener('DOMContentLoaded', () => {
+  buildCas('pv');
+  buildCas('pd');
+  buildList('equipo-list', 6);
+  buildList('objetos-list', 2);
+  buildList('habilidades-list', 6);
+  renderDie('die1-svg', 1);
+  renderDie('die2-svg', 1);
+
+  doLoad();
+  syncCombate();
+  updateZonaUI();
+
+  document.querySelectorAll('input[type=text], input[type=number], select').forEach(el => {
+    el.addEventListener('input', () => { sched(); if(curTab==='combate') syncCombate(); });
+    el.addEventListener('change', () => { sched(); if(curTab==='combate') syncCombate(); });
+  });
+  // notas textarea handled via oninput attribute
+});
+</script>
+</body>
+</html>
